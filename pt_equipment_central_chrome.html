@@ -1,0 +1,1620 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ระบบบริหารจัดการครุภัณฑ์กายภาพบำบัด (Centralized PT Equipment System)</title>
+<style>
+:root {
+  --bg: #fff5f8;
+  --bg2: #ffeaf1;
+  --card: #ffffff;
+  --ink: #3c2230;
+  --muted: #846072;
+  --pink: #d85a84;
+  --pink-dark: #b93e69;
+  --pink-soft: #fde4ed;
+  --pink-mid: #f7b7cd;
+  --rose-grad: linear-gradient(125deg, #d85a84 0%, #ea84a5 55%, #f5a9c1 100%);
+  --line: #f3d6e0;
+  --good-bg: #e7f7ef;
+  --good-ink: #1f704a;
+  --warn-bg: #fff4df;
+  --warn-ink: #9c6211;
+  --miss-bg: #fde7e9;
+  --miss-ink: #a63442;
+  --cloud-bg: #eef5ff;
+  --cloud-ink: #2c62a8;
+  --shadow: 0 10px 28px rgba(216, 90, 132, 0.10);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 12% 8%, #ffe3ee 0%, transparent 32%), radial-gradient(circle at 88% 15%, #fce1ec 0%, transparent 28%);
+  color: var(--ink);
+  font-family: "Sarabun", "Prompt", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.48;
+}
+header {
+  background: var(--rose-grad);
+  color: #fff;
+  padding: 22px max(18px, calc((100vw - 1320px)/2));
+  box-shadow: 0 6px 24px rgba(185, 62, 105, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+header::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  pointer-events: none;
+}
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.22);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(255,255,255,0.45);
+  flex-shrink: 0;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  opacity: .92;
+  font-weight: 700;
+}
+h1 {
+  font-size: clamp(20px, 2.7vw, 30px);
+  margin: 3px 0 4px;
+  font-weight: 800;
+}
+header p {
+  margin: 0;
+  font-size: 13.5px;
+  opacity: .94;
+}
+.header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.status-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pill-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.22);
+  border: 1px solid rgba(255,255,255,0.42);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+.pill-status.online {
+  background: rgba(31, 112, 74, 0.85);
+  border-color: rgba(169, 240, 206, 0.7);
+}
+.dot-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffe0ec;
+}
+.pill-status.online .dot-pulse {
+  background: #6bf2b1;
+  box-shadow: 0 0 0 4px rgba(107, 242, 177, 0.28);
+}
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: var(--ink);
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.role-badge {
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 800;
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+}
+.role-badge.Admin { background: #fde2ec; color: #b12959; }
+.role-badge.Staff { background: #e8f3ff; color: #225c9e; }
+.role-badge.Viewer { background: #f2eef4; color: #67556d; }
+.btn-mini-white {
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.45);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-mini-white:hover { background: rgba(255,255,255,0.32); }
+
+.wrap {
+  max-width: 1320px;
+  margin: 20px auto;
+  padding: 0 18px 34px;
+}
+.pt-banner {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.pt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(216, 90, 132, 0.06);
+}
+.pt-pill svg { width: 16px; height: 16px; color: var(--pink); flex-shrink: 0; }
+
+.toolbar, .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.toolbar {
+  padding: 16px;
+  display: flex;
+  gap: 11px;
+  flex-wrap: wrap;
+  align-items: end;
+  margin-bottom: 16px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 145px;
+  flex: 1;
+}
+.field label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+input, select, button, textarea { font: inherit; }
+input[type=search], input[type=text], input[type=password], input[type=number], input[type=date], select, textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fffcfd;
+  color: var(--ink);
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(216, 90, 132, 0.14);
+}
+button {
+  border: 0;
+  border-radius: 11px;
+  padding: 10px 14px;
+  background: var(--pink);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform .08s, filter .15s;
+}
+button:hover { filter: brightness(0.95); }
+button:active { transform: translateY(1px); }
+button.secondary {
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+}
+button.ghost {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+button.danger {
+  background: #fde7e9;
+  color: #a63442;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.kpi {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--rose-grad);
+}
+.kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.kpi-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; }
+.kpi .num { font-size: 28px; font-weight: 800; margin: 6px 0 3px; color: var(--ink); }
+.kpi small { color: var(--muted); font-size: 11.5px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.18fr .82fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.card { padding: 18px; margin-bottom: 14px; }
+.card h2 { font-size: 17px; margin: 0 0 4px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.sub { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+.chart { width: 100%; height: 235px; display: block; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); justify-content: center; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.tab {
+  background: #fff;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 15px;
+}
+.tab.active {
+  background: var(--pink);
+  color: #fff;
+  border-color: var(--pink);
+  box-shadow: 0 6px 16px rgba(216, 90, 132, 0.24);
+}
+
+.tablewrap { overflow: auto; border-radius: 12px; border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; min-width: 960px; font-size: 13px; background: #fff; }
+th, td { padding: 11px 10px; border-bottom: 1px solid #f7e4ec; text-align: left; vertical-align: top; }
+th { background: #fff0f5; color: #7e4860; position: sticky; top: 0; z-index: 1; font-weight: 800; }
+tr:hover td { background: #fff9fb; }
+td small { color: var(--muted); display: block; margin-top: 2px; }
+
+.tag {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tag.good { background: var(--good-bg); color: var(--good-ink); }
+.tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.tag.miss { background: var(--miss-bg); color: var(--miss-ink); }
+.tag.cloud { background: var(--cloud-bg); color: var(--cloud-ink); }
+
+.workflow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.step { background: #fff0f5; border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; position: relative; }
+.step b { display: block; margin-bottom: 5px; color: var(--pink-dark); }
+.step small { color: var(--muted); }
+.priority { display: grid; grid-template-columns: 92px 1fr 1.3fr; gap: 10px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.priority:last-child { border: 0; }
+.p1 { color: #b93848; } .p2 { color: #a66a13; } .p3 { color: #366da8; } .p4 { color: #24784f; }
+
+.photo {
+  width: 56px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1.5px solid var(--line);
+  background: #fff5f8;
+  cursor: zoom-in;
+}
+.photoPreview {
+  width: 120px;
+  height: 92px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff5f8;
+}
+.rowactions { display: flex; gap: 5px; flex-wrap: wrap; }
+.rowactions button { font-size: 11.5px; padding: 6px 9px; border-radius: 8px; }
+.empty { text-align: center; padding: 28px; color: var(--muted); }
+.muted { color: var(--muted); }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(60, 34, 48, 0.56);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 40;
+}
+.modal.show { display: flex; }
+.modalbox {
+  background: #fff;
+  border-radius: 20px;
+  padding: 22px;
+  width: min(800px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: 0 24px 70px rgba(60, 34, 48, 0.28);
+  border: 1px solid var(--line);
+}
+.modalbox.narrow { width: min(460px, 100%); }
+.formgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.formgrid .field { min-width: 0; }
+.formactions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+
+.info-box {
+  background: #fff6f9;
+  border: 1px dashed var(--pink-mid);
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+  z-index: 60;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: all .22s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+footer { font-size: 12px; color: var(--muted); padding: 10px 0 28px; text-align: center; }
+
+@media (max-width: 1020px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: 1fr; }
+  .workflow { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .formgrid { grid-template-columns: 1fr; }
+  .header-right { align-items: flex-start; }
+  .priority { grid-template-columns: 1fr; }
+}
+@media print {
+  body { background: #fff; }
+  .toolbar, .tabs, button, .photoInput, .pt-banner, .header-right { display: none !important; }
+  .card, .kpi { box-shadow: none; break-inside: avoid; }
+  .wrap { max-width: none; }
+  .tablewrap { overflow: visible; border: 0; }
+  table { min-width: 0; font-size: 9px; }
+  th, td { padding: 5px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" title="Physical Therapy Equipment">
+        <!-- SVG: Ultrasound Transducer + Electrotherapy Wave -->
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 22c3-7 8-12 14-12 2.5 0 4.5 1.5 4.5 3.5S24 17 21 17c-2.5 0-4.5 2-5.5 5"/>
+          <path d="M5 26h13"/>
+          <path d="M22 21c2 0 3.5 1.5 3.5 3.5S24 28 22 28"/>
+          <path d="M26 18c3.3 0 6 2.9 6 6.5S29.3 31 26 31"/>
+          <circle cx="11.5" cy="11.5" r="2.2" fill="white" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <div class="eyebrow">CENTRALIZED PT EQUIPMENT MANAGEMENT SYSTEM</div>
+        <h1>ระบบบริหารจัดการครุภัณฑ์กายภาพบำบัด</h1>
+        <p>ทะเบียนกลาง · จัดเก็บเอกสารสอบเทียบ · กำหนดสิทธิ์เจ้าหน้าที่ · สำรองข้อมูลและตรวจสอบประวัติ</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-row">
+        <button type="button" id="cloudStatusBtn" class="pill-status" onclick="openCloudModal()" title="คลิกเพื่อตั้งค่าการเชื่อมต่อฐานข้อมูลกลางออนไลน์">
+          <span class="dot-pulse"></span>
+          <span id="cloudStatusText">โหมดในเครื่อง (Chrome) · ตั้งค่าออนไลน์</span>
+        </button>
+        <div class="user-chip" id="userChip">
+          <span class="user-avatar" id="userAvatar">A</span>
+          <span id="userDisplayName">ผู้ดูแลระบบ</span>
+          <span class="role-badge Admin" id="userRoleBadge">Admin</span>
+        </div>
+        <button type="button" class="btn-mini-white" onclick="openLoginModal()">สลับผู้ใช้</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Physical Therapy Equipment Icon Strip -->
+  <div class="pt-banner">
+    <div class="pt-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>
+      เครื่องกระตุ้นไฟฟ้า (TENS / EMS)
+    </div>
+    <div class="pt-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="3"/><path d="M13 8.5a5 5 0 0 1 0 7"/><path d="M16.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+      อัลตร้าซาวด์ &amp; คลื่นกระแทก
+    </div>
+    <div class="pt-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+      อุปกรณ์ออกกำลังกาย &amp; ฟื้นฟู
+    </div>
+    <div class="pt-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      สอบเทียบ &amp; บำรุงรักษาประจำปี
+    </div>
+  </div>
+
+  <section class="toolbar">
+    <div class="field"><label>ค้นหารายการ / รหัส / รุ่น / บริษัท</label><input id="q" type="search" placeholder="พิมพ์คำค้น เช่น อัลตร้าซาวด์, 6545..."></div>
+    <div class="field"><label>เดือนที่ได้มา</label><select id="month"><option value="">ทุกเดือน</option></select></div>
+    <div class="field"><label>ปีที่ได้มา</label><select id="year"><option value="">ทุกปี</option></select></div>
+    <div class="field"><label>สถานะช่อง “พบ”</label><select id="found"><option value="">ทั้งหมด</option><option value="Y">มีค่า Y</option><option value="N">มีค่า N</option><option value="blank">ไม่มีข้อมูล</option></select></div>
+    <div class="field"><label>สถานที่ / ห้อง</label><select id="place"><option value="">ทั้งหมด</option></select></div>
+    <button id="btnAddEq" type="button" onclick="openForm()">+ เพิ่มครุภัณฑ์</button>
+    <button type="button" class="secondary" onclick="exportBackup()">สำรอง JSON</button>
+    <label id="lblImportBackup" class="tag" style="cursor:pointer;padding:10px 13px;font-size:13px">นำเข้า JSON<input type="file" accept="application/json" hidden onchange="importBackup(this)"></label>
+    <button type="button" class="ghost" onclick="resetFilters()">ล้างตัวกรอง</button>
+    <button type="button" class="secondary" onclick="window.print()">พิมพ์รายงาน</button>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#d85a84" stroke-width="2.2"><path d="M4 20h16"/><rect x="6" y="10" width="3" height="7" rx="1"/><rect x="11" y="6" width="3" height="11" rx="1"/><rect x="16" y="12" width="3" height="5" rx="1"/></svg>
+        แนวโน้มจำนวนครุภัณฑ์ตามปีที่ได้มา
+      </h2>
+      <p class="sub">นับจากช่อง “ปีที่ได้มา” ในทะเบียนหลัก (แสดงสูงสุด 12 ปีล่าสุด)</p>
+      <div id="yearChart"></div>
+    </div>
+    <div class="card">
+      <h2>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#d85a84" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+        ความครบถ้วนของข้อมูลตรวจพบ
+      </h2>
+      <p class="sub">อ้างอิงสถานะช่อง “พบ” ในทะเบียนครุภัณฑ์ปัจจุบัน</p>
+      <div id="foundChart"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#d85a84"></i>มีค่า Y</span>
+        <span><i class="dot" style="background:#f5c5d6"></i>ไม่มีข้อมูล / N</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button type="button" class="tab active" data-tab="registry" onclick="switchTab('registry',this)">ทะเบียนครุภัณฑ์หลัก</button>
+    <button type="button" class="tab" data-tab="action" onclick="switchTab('action',this)">Action Plan &amp; Workflow</button>
+    <button type="button" class="tab" data-tab="supp" onclick="switchTab('supp',this)">รายการเสริม (Sheet1)</button>
+    <button type="button" class="tab" data-tab="audit" onclick="switchTab('audit',this)">ประวัติการแก้ไข (Audit Log)</button>
+    <button type="button" class="tab" data-tab="users" onclick="switchTab('users',this)">จัดการผู้ใช้งาน &amp; สิทธิ์</button>
+  </div>
+
+  <!-- TAB 1: REGISTRY -->
+  <section id="registry" class="card">
+    <h2>ทะเบียนครุภัณฑ์หลัก (Query1)</h2>
+    <p class="sub" id="saveState">พร้อมใช้งานใน Google Chrome · บันทึกข้อมูลและรูปภาพ/เอกสารอัตโนมัติในฐานข้อมูล IndexedDB (และซิงค์ Cloud เมื่อเชื่อมต่อ Firebase)</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>รูป</th>
+            <th>ลำดับ / รหัส</th>
+            <th>รายการครุภัณฑ์</th>
+            <th>วันที่ได้มา</th>
+            <th>ปี</th>
+            <th>สถานที่ / ห้อง</th>
+            <th>ยี่ห้อ / รุ่น / S/N</th>
+            <th>พบ</th>
+            <th>สภาพดี</th>
+            <th>แนบรูปด่วน</th>
+            <th>สอบเทียบ / บำรุงรักษา</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="count" class="sub" style="margin-top:12px"></div>
+  </section>
+
+  <!-- TAB 2: ACTION PLAN -->
+  <section id="action" class="card" hidden>
+    <h2>Action Plan – งานที่ควรเร่งดำเนินการ</h2>
+    <p class="sub">ข้อเสนอการจัดการจากช่องข้อมูลที่ว่างหรือมีข้อจำกัดในทะเบียน</p>
+    <div class="priority"><strong class="p1">P1 · เร่งด่วน</strong><div><b>ตรวจนับและยืนยันตำแหน่งครุภัณฑ์</b><div class="muted">ทะเบียนหลักมีช่อง “พบ” เป็น Y จำนวน <span id="foundY"></span> รายการ และไม่มีข้อมูล <span id="foundBlank"></span> รายการ</div></div><div class="detail">ดำเนินการ: ตรวจเทียบรหัสกับของจริง บันทึกผลพบ/ไม่พบ สถานที่ปัจจุบัน ผู้ตรวจ และวันที่ตรวจ</div></div>
+    <div class="priority"><strong class="p2">P2 · เร่งด่วน</strong><div><b>ตรวจสอบสภาพการใช้งานและความปลอดภัย ณ จุดใช้งาน</b><div class="muted">ช่อง “สภาพดี” มีค่าบันทึก จำนวน <span id="goodVal"></span> รายการ และว่าง <span id="goodBlank"></span> รายการ</div></div><div class="detail">ดำเนินการ: ตรวจสภาพภายนอก สายไฟ อุปกรณ์ประกอบ การทำงาน และป้ายสถานะ โดยผู้รับผิดชอบ/ช่างที่ได้รับมอบหมาย</div></div>
+    <div class="priority"><strong class="p3">P3 · วางแผน</strong><div><b>ตรวจสอบข้อมูลประจำเครื่องให้ครบถ้วน</b><div class="muted">เติมรหัส วันที่ได้มา รุ่น/Serial Number และแนบภาพครุภัณฑ์</div></div><div class="detail">ดำเนินการ: ตรวจป้ายครุภัณฑ์และเอกสารจัดซื้อ เติมข้อมูลผ่านปุ่ม “แก้ไข” พร้อมแนบรูปเครื่องมือ</div></div>
+    <div class="priority"><strong class="p4">P4 · ต่อเนื่อง</strong><div><b>จัดทำทะเบียนซ่อมบำรุงและสอบเทียบประจำปี</b><div class="muted">แนบใบ Certificate และใบรายงานบำรุงรักษาแยกตามแต่ละเครื่อง</div></div><div class="detail">ดำเนินการ: คลิกปุ่ม “ประวัติ” ในแต่ละแถวเพื่ออัปโหลดใบรายงาน PDF/รูปภาพ และกำหนดวันสอบเทียบครั้งถัดไป</div></div>
+
+    <h2 style="margin-top:22px">Workflow การทำงาน 5 ขั้นตอน</h2>
+    <div class="workflow">
+      <div class="step"><b>1. ตรวจสอบทะเบียน</b><small>รหัส · ชื่อ · รุ่น · สถานที่</small></div>
+      <div class="step"><b>2. ตรวจสภาพและปลอดภัย</b><small>ตรวจของจริงและบันทึกผล</small></div>
+      <div class="step"><b>3. ประเมินและจัดลำดับ</b><small>แยกงานตรวจนับ / ซ่อม / สอบเทียบ</small></div>
+      <div class="step"><b>4. มอบหมายผู้รับผิดชอบ</b><small>กำหนดผู้รับผิดชอบและวันครบกำหนด</small></div>
+      <div class="step"><b>5. ติดตามและรายงาน</b><small>ปิดงานพร้อมแนบเอกสารหลักฐาน</small></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SUPP -->
+  <section id="supp" class="card" hidden>
+    <h2>รายการจาก Sheet1 (รายการเสริม)</h2>
+    <p class="sub">แยกไว้ต่างหากเพื่อตรวจสอบรายการซ้ำก่อนนำมารวมในทะเบียนหลัก</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>ลำดับ</th><th>รายการ</th><th>รหัสครุภัณฑ์</th><th>หมายเหตุ / สถานที่</th></tr></thead>
+        <tbody id="suppbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: AUDIT LOG -->
+  <section id="audit" class="card" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <div>
+        <h2>ประวัติการแก้ไขและใช้งานระบบ (Audit Log)</h2>
+        <p class="sub" style="margin:0">บันทึกอัตโนมัติทุกครั้งที่มีการเพิ่ม แก้ไข ลบ แนบเอกสาร หรือจัดการสิทธิ์</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="auditQ" type="search" placeholder="ค้นหาประวัติ..." style="width:200px" oninput="renderAudit()">
+        <select id="auditType" style="width:170px" onchange="renderAudit()">
+          <option value="">ทุกประเภทกิจกรรม</option>
+          <option value="CREATE">เพิ่มครุภัณฑ์</option>
+          <option value="UPDATE">แก้ไขข้อมูล/รูป</option>
+          <option value="DELETE">ลบรายการ</option>
+          <option value="UPLOAD_DOC">แนบใบสอบเทียบ/บำรุง</option>
+          <option value="DELETE_DOC">ลบใบรายงาน</option>
+          <option value="IMPORT">นำเข้า JSON</option>
+          <option value="USER_MGMT">จัดการผู้ใช้งาน</option>
+          <option value="LOGIN">เข้าสู่ระบบ</option>
+        </select>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>วัน-เวลา</th><th>ผู้ดำเนินการ</th><th>สิทธิ์</th><th>กิจกรรม</th><th>รายละเอียด</th></tr></thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 5: USERS & RBAC -->
+  <section id="users" class="card" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+      <div>
+        <h2>จัดการผู้ใช้งานและกำหนดสิทธิ์ (User Access Control)</h2>
+        <p class="sub" style="margin:0">Admin: จัดการได้ทั้งหมด · Staff: เพิ่ม/แก้ไขครุภัณฑ์และแนบเอกสาร · Viewer: ดูข้อมูลและพิมพ์รายงานเท่านั้น</p>
+      </div>
+      <button id="btnAddUser" type="button" onclick="openUserModal()">+ เพิ่มเจ้าหน้าที่</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>ชื่อผู้ใช้ (Username)</th><th>ชื่อ-นามสกุล</th><th>ตำแหน่ง / แผนก</th><th>สิทธิ์การใช้งาน</th><th>จัดการ</th></tr></thead>
+        <tbody id="userBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>ระบบบริหารจัดการครุภัณฑ์กายภาพบำบัด (Centralized PT Equipment Management System) · เปิดใช้งานได้ทันทีใน Google Chrome และรองรับการเชื่อมต่อฐานข้อมูลกลาง Firebase Cloud</footer>
+</main>
+
+<!-- MODAL: ADD/EDIT EQUIPMENT -->
+<div class="modal" id="editModal" role="dialog" aria-modal="true">
+  <div class="modalbox">
+    <h2 id="formTitle">เพิ่มครุภัณฑ์</h2>
+    <p class="sub">กรอกข้อมูลครุภัณฑ์และแนบรูปภาพ (บีบอัดขนาดอัตโนมัติเพื่อให้เปิดไวบนทุกอุปกรณ์)</p>
+    <form id="equipmentForm" onsubmit="saveEquipment(event)">
+      <input type="hidden" id="f_id">
+      <div class="formgrid">
+        <div class="field"><label>ชื่อครุภัณฑ์ *</label><input id="f_name" type="text" required></div>
+        <div class="field"><label>รหัสครุภัณฑ์</label><input id="f_code" type="text"></div>
+        <div class="field"><label>ลำดับ</label><input id="f_seq" type="text"></div>
+        <div class="field"><label>บริษัทผู้จำหน่าย</label><input id="f_vendor" type="text"></div>
+        <div class="field"><label>วิธีการได้มา</label><input id="f_acquisition" type="text"></div>
+        <div class="field"><label>วันที่ได้มา</label><input id="f_date" type="date"></div>
+        <div class="field"><label>ปีที่ได้มา (พ.ศ.)</label><input id="f_year" type="text"></div>
+        <div class="field"><label>แหล่งเงิน</label><input id="f_fund" type="text"></div>
+        <div class="field"><label>จำนวน</label><input id="f_qty" type="number" min="0" step="any"></div>
+        <div class="field"><label>หน่วยนับ</label><input id="f_unit" type="text"></div>
+        <div class="field"><label>หน่วยงาน</label><input id="f_area" type="text" value="งานเวชศาสตร์ฟื้นฟู"></div>
+        <div class="field"><label>สถานที่ / ห้อง</label><input id="f_note" type="text"></div>
+        <div class="field"><label>ยี่ห้อ / รุ่น / Serial Number</label><input id="f_model" type="text"></div>
+        <div class="field"><label>ผลช่อง “พบ”</label><select id="f_found"><option value="">ไม่มีข้อมูล</option><option value="Y">Y (พบ)</option><option value="N">N (ไม่พบ)</option></select></div>
+        <div class="field"><label>สภาพดี (ค่าตามทะเบียน)</label><input id="f_good" type="text"></div>
+        <div class="field"><label>ปีรอจำหน่าย</label><input id="f_disposalYear" type="text"></div>
+        <div class="field"><label>แนบรูปภาพครุภัณฑ์</label><input id="f_photo" type="file" accept="image/*" onchange="previewFormPhoto(this)"><img id="f_preview" class="photoPreview" alt="ตัวอย่างรูป" style="display:none;margin-top:8px"></div>
+        <div class="field"><label>หมายเหตุเพิ่มเติม</label><input id="f_extra" type="text"></div>
+      </div>
+      <div class="formactions">
+        <button type="button" class="ghost" onclick="closeForm()">ยกเลิก</button>
+        <button type="submit">บันทึกข้อมูล</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: CALIBRATION / MAINTENANCE DOCS -->
+<div class="modal" id="serviceModal" role="dialog" aria-modal="true">
+  <div class="modalbox">
+    <h2>ประวัติสอบเทียบและบำรุงรักษาประจำปี</h2>
+    <p class="sub" id="serviceEquipmentName"></p>
+    <div id="serviceFormCard" class="card" style="box-shadow:none;background:#fff7fa;border:1px solid var(--line)">
+      <h3 style="margin-top:0;font-size:15px;color:var(--pink-dark)">+ เพิ่มใบ Certificate / ใบรายงานบำรุงรักษา</h3>
+      <form id="serviceForm" onsubmit="saveServiceLog(event)">
+        <input type="hidden" id="serviceEquipmentId">
+        <div class="formgrid">
+          <div class="field"><label>ปีที่ดำเนินการ (พ.ศ. หรือ ค.ศ.) *</label><input id="s_year" type="number" min="2000" max="2600" required></div>
+          <div class="field"><label>ประเภทงาน *</label><select id="s_type" required><option value="สอบเทียบ">สอบเทียบ (Calibration)</option><option value="บำรุงรักษา">บำรุงรักษา (PM / Maintenance)</option><option value="สอบเทียบและบำรุงรักษา">สอบเทียบและบำรุงรักษา</option><option value="ซ่อมแซม">ซ่อมแซม (Corrective)</option></select></div>
+          <div class="field"><label>วันที่ดำเนินการ</label><input id="s_date" type="date"></div>
+          <div class="field"><label>บริษัทผู้ดำเนินการ</label><input id="s_company" type="text" placeholder="ชื่อบริษัทตามใบรายงาน"></div>
+          <div class="field"><label>เลขที่ใบรายงาน / Certificate No.</label><input id="s_cert" type="text" placeholder="ระบุเลขที่ตามเอกสาร"></div>
+          <div class="field"><label>ผลการดำเนินการ</label><select id="s_result"><option value="">ไม่ระบุ</option><option>ผ่าน</option><option>ผ่านพร้อมข้อเสนอแนะ</option><option>ไม่ผ่าน</option><option>ดำเนินการแล้ว</option></select></div>
+          <div class="field"><label>กำหนดครั้งถัดไป</label><input id="s_next" type="date"></div>
+          <div class="field"><label>ผู้บันทึก</label><input id="s_recorder" type="text"></div>
+          <div class="field"><label>แนบเอกสาร (PDF / รูปภาพ) *</label><input id="s_file" type="file" accept=".pdf,image/*" required><small class="muted">แนะนำไม่เกิน 5 MB (จัดเก็บใน IndexedDB / Cloud)</small></div>
+          <div class="field"><label>หมายเหตุ</label><input id="s_note" type="text"></div>
+        </div>
+        <div class="formactions">
+          <button type="button" class="ghost" onclick="closeServiceLog()">ปิด</button>
+          <button type="submit">บันทึกใบรายงาน</button>
+        </div>
+      </form>
+    </div>
+    <h3 style="font-size:15px">ประวัติเอกสารที่บันทึกแล้ว</h3>
+    <div id="serviceHistory" class="tablewrap"></div>
+  </div>
+</div>
+
+<!-- MODAL: LOGIN -->
+<div class="modal" id="loginModal" role="dialog" aria-modal="true">
+  <div class="modalbox narrow">
+    <h2>เข้าสู่ระบบ / สลับผู้ใช้งาน</h2>
+    <p class="sub">เลือกบัญชีทดสอบหรือกรอกชื่อผู้ใช้และรหัสผ่าน</p>
+    <div class="info-box">
+      <b>บัญชีเริ่มต้นสำหรับทดสอบ:</b><br>
+      • <code>admin</code> / <code>1234</code> (Admin — สิทธิ์เต็ม)<br>
+      • <code>pt_staff</code> / <code>1234</code> (Staff — เพิ่ม/แก้ไข/แนบเอกสาร)<br>
+      • <code>viewer</code> / <code>1234</code> (Viewer — ดูและพิมพ์รายงาน)
+    </div>
+    <form onsubmit="handleLogin(event)">
+      <div class="field" style="margin-bottom:10px"><label>ชื่อผู้ใช้ (Username)</label><input id="loginUser" type="text" required placeholder="admin"></div>
+      <div class="field" style="margin-bottom:14px"><label>รหัสผ่าน (Password)</label><input id="loginPass" type="password" required placeholder="1234"></div>
+      <div class="formactions">
+        <button type="button" class="ghost" onclick="closeLoginModal()">ปิด</button>
+        <button type="submit">เข้าสู่ระบบ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: ADD USER -->
+<div class="modal" id="userModal" role="dialog" aria-modal="true">
+  <div class="modalbox narrow">
+    <h2>เพิ่มเจ้าหน้าที่ผู้ใช้งาน</h2>
+    <form id="userForm" onsubmit="saveUser(event)">
+      <div class="field" style="margin-bottom:10px"><label>ชื่อผู้ใช้ (Username) *</label><input id="u_username" type="text" required></div>
+      <div class="field" style="margin-bottom:10px"><label>รหัสผ่าน *</label><input id="u_pass" type="password" required></div>
+      <div class="field" style="margin-bottom:10px"><label>ชื่อ-นามสกุล *</label><input id="u_name" type="text" required></div>
+      <div class="field" style="margin-bottom:10px"><label>ตำแหน่ง / แผนก</label><input id="u_dept" type="text" value="งานเวชศาสตร์ฟื้นฟู"></div>
+      <div class="field" style="margin-bottom:12px"><label>สิทธิ์การใช้งาน *</label>
+        <select id="u_role">
+          <option value="Staff">Staff (เพิ่ม/แก้ไข/แนบเอกสาร)</option>
+          <option value="Viewer">Viewer (ดูข้อมูลและพิมพ์รายงาน)</option>
+          <option value="Admin">Admin (ผู้ดูแลระบบเต็มสิทธิ์)</option>
+        </select>
+      </div>
+      <div class="formactions">
+        <button type="button" class="ghost" onclick="closeUserModal()">ยกเลิก</button>
+        <button type="submit">บันทึกผู้ใช้งาน</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: CLOUD SETUP (FIREBASE) -->
+<div class="modal" id="cloudModal" role="dialog" aria-modal="true">
+  <div class="modalbox">
+    <h2>☁️ ตั้งค่าฐานข้อมูลกลางออนไลน์ (Firebase Cloud Sync)</h2>
+    <p class="sub">เมื่อเชื่อมต่อแล้ว เจ้าหน้าที่หลายคนจากโทรศัพท์ แท็บเล็ต และคอมพิวเตอร์จะใช้ทะเบียนครุภัณฑ์เดียวกันแบบเรียลไทม์</p>
+    <div class="info-box">
+      <b>วิธีเชื่อมต่อฐานข้อมูลกลาง (ฟรีจาก Google Firebase):</b><br>
+      1. ไปที่ <b>console.firebase.google.com</b> → สร้างโปรเจกต์ใหม่ → เปิดใช้งาน <b>Firestore Database</b><br>
+      2. ไปที่ Project Settings → Your apps (Web) → คัดลอกค่า <code>firebaseConfig</code> (รูปแบบ JSON) มาวางในช่องด้านล่าง<br>
+      3. กด <b>“บันทึกและเชื่อมต่อฐานข้อมูลกลาง”</b> (ถ้ายังไม่เชื่อมต่อ ระบบจะทำงานในโหมด <b>Chrome Local IndexedDB</b> ได้ตามปกติทันที)
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>Firebase Config (JSON)</label>
+      <textarea id="firebaseConfigInput" rows="7" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'></textarea>
+    </div>
+    <div class="formactions">
+      <button type="button" class="danger" onclick="disconnectCloud()">ยกเลิกการเชื่อมต่อ Cloud</button>
+      <button type="button" class="ghost" onclick="closeCloudModal()">ปิด</button>
+      <button type="button" onclick="connectCloud()">บันทึกและเชื่อมต่อฐานข้อมูลกลาง</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: IMAGE / DOC PREVIEW -->
+<div class="modal" id="previewModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closePreview()">
+  <div class="modalbox" style="width:min(900px,100%)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 id="previewTitle" style="margin:0">ดูตัวอย่างเอกสาร</h2>
+      <button type="button" class="ghost" onclick="closePreview()">ปิด</button>
+    </div>
+    <div id="previewContent" style="text-align:center"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ==================== INITIAL SEED DATA ====================
+const INITIAL_DATA = [{"seq": 1, "name": "ชุดวัดอัตราการไหลของออกซิเจนแบบติดผนัง", "code": "6545-006-217", "vendor": "บริษัท ฟาร์ ทริลเลียน จำกัด", "acquisition": "ซื้อ", "date": "2018-08-20", "fund": "รายได้", "year": "2561", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": "ยี่ห้อ TIMETER  รุ่น 15 LPM", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 2, "name": "เครื่องอัลตร้าซาวด์พร้อมอุปกรณ์ รุ่น Sonopuls 492", "code": "6545-008-014", "vendor": "บจ.เอ็นราฟ-โนเนียส เมดิคอล อิควิปเมนท์", "acquisition": "ซื้อ", "date": "2012-10-03", "fund": "กองทุน", "year": "2555", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": "Y", "model": "SOOPULS 92", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 3, "name": "เครื่องกระตุ้นไฟฟ้าความถี่ต่ำ", "code": "6545-034-037", "vendor": "บ.ออตโต บ๊อก เช้าท์ อีสต์ เอเชีย", "acquisition": "ซื้อ", "date": "2014-08-13", "fund": "บริจาค", "year": "2557", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": "Y", "model": "MH6200 TENS", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 4, "name": "อุปกรณ์ทดสอบสมรรถภาพทางกาย", "code": "6545-093-003", "vendor": "บจก.ลีวัฒนานันท์", "acquisition": "ซื้อ", "date": "2012-08-15", "fund": "งบประมาณ", "year": "2555", "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": "Y", "model": "Nustep", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 5, "name": "ลู่วิ่งไฟฟ้า(Tradmill)", "code": "6545-093-004", "vendor": "บจก.ลีวัฒนานันท์", "acquisition": "ซื้อ", "date": "2014-01-06", "fund": "งบประมาณ", "year": "2557", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": "Y", "model": "ยี่ห้อ PRECOR TRM885 อเมริกา", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 6, "name": "ลู่วิ่งไฟฟ้า(Tradmill)", "code": "6545-093-005", "vendor": "บจก.ลีวัฒนานันท์", "acquisition": "ซื้อ", "date": "2014-01-06", "fund": "งบประมาณ", "year": "2557", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": "Y", "model": "ยี่ห้อ PRECOR TRM885 อเมริกา", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 7, "name": "เครื่อง+B11:AA11มือรักษาด้วยการเคลื่อนไหวทั้งมือและเท้า", "code": "6545-093-006", "vendor": "บจก.อินทิเกรทเต็ด เมทิคอล เซอร์วิส จำกัด", "acquisition": null, "date": "2014-03-27", "fund": "งบประมาณ", "year": "2557", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": "Y", "model": "SUNG MC รุ่น SP-1000", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 8, "name": "ชุดให้การบำบัดรักษากล้ามเนื้อไฟฟ้าชนิดคลื่นสั้น", "code": "6545-119-002", "vendor": "บจก.เอ็นกราฟ โนเนียส เมดิคอล อิควิปเม้นท์", "acquisition": "ซื้อ", "date": "2012-08-09", "fund": "งบประมาณ", "year": "2555", "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": "Y", "model": "Enraf - Nonius Curapuls 970 S/N 303389", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 9, "name": "เครื่องให้การบำบัดรักษาโดยใช้คลื่นอัลตร้าซาวด์", "code": "6545-119-003", "vendor": "บจก.บุญ ซัพพลาย", "acquisition": "ซื้อ", "date": "2014-07-30", "fund": "สปสช", "year": "2557", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": "Y", "model": "ยี่ห้อ PHYISIONIC รุ่นPHYISIONIC-11", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 11, "name": "ชุดฟื้นฟูสมรรถภาพหัวใจและปอด", "code": "6545-143-001", "vendor": "บจก.โอลิเวอร์ เมดิคอลซิสเต็ม", "acquisition": "ซื้อ", "date": "2011-11-30", "fund": "รายได้", "year": "2554", "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": "Y", "model": "ยี่ห้อ ScottCare  รุ่น TeleRehab", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 12, "name": "เครื่องวัดความดันโลหิตชนิดล้อเลื่อน ยี่ห้อ baumanometer", "code": "6585-002-077", "vendor": "บจก. สุพรีม โพรดักส์", "acquisition": "ซื้อ", "date": "2007-09-26", "fund": "รายได้", "year": "2550", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": "Y", "model": "Baumanometer", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 13, "name": "เครื่องใช้ความดันบำบัดอาการบวม", "code": "6585-003-180", "vendor": "บริษัท อินทิเกรทเต็ด เมดิคอล เซอร์วิส จำกัด", "acquisition": "บริจาค", "date": "2018-08-08", "fund": "บริจาค", "year": "2561", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 14, "name": "เครื่องวัดความดันโลหิตแบบดิจิตอลพร้อมสแตนล้อเลื่อน", "code": "6585-003-230", "vendor": "บริษัท เอสอาร์เอส แมกซ์พลัส จำกัด", "acquisition": "ซื้อ", "date": "2020-04-10", "fund": "กองทุน", "year": "2563", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": "ยี่ห้อ Yuwell รุ่น YE680E", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 15, "name": "เครื่องวัดความดันโลหิตแบบมีฐานล้อเลื่อน", "code": "6585-003-249", "vendor": "บจ.เอสอาร์เอส แม็กซ์พลัส", "acquisition": "ซื้อ", "date": "2021-07-13", "fund": "รายได้", "year": "2564", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "วัดประสิทธฺเวช", "found": null, "model": "ยี่ห้อ Yuyue รุ่น YE680E", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 16, "name": "เครื่องวัดเปอร์เซ็นต์ความอิ่มตัวของออกซิเจนในเลือด", "code": "6685-003-082", "vendor": "บริษัท เซอร์ไคล์ฟ จำกัด", "acquisition": "ซื้อ", "date": "2019-06-26", "fund": "กองทุน", "year": "2562", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": "ยี่ห้อ rossmax  รุ่น SB100", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 17, "name": "เครื่องวัดเปอร์เซ็นต์ความอิ่มตัวของออกซิเจนในเลือด", "code": "6685-003-083", "vendor": "บริษัท เซอร์ไคล์ฟ จำกัด", "acquisition": "ซื้อ", "date": "2019-06-26", "fund": "กองทุน", "year": "2562", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": "ยี่ห้อ rossmax  รุ่น SB100", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 18, "name": "เครื่องวัดความอิ่มตัวของออกซิเจนในเลือด", "code": "6685-003-097", "vendor": "บริษัท เอสอาร์เอส แมกซ์พลัส จำกัด", "acquisition": "ซื้อ", "date": "2020-04-10", "fund": "กองทุน", "year": "2563", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": "ยี่ห้อ Choice Med s/n:190808707418", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 19, "name": "เครื่องวัดความอิ่มตัวของออกซิเจนในเลือด", "code": "6685-003-098", "vendor": "บริษัท เอสอาร์เอส แมกซ์พลัส จำกัด", "acquisition": "ซื้อ", "date": "2020-04-10", "fund": "กองทุน", "year": "2563", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": "ยี่ห้อ Choice Med s/n:190808707415", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 20, "name": "เครื่องกระตุกหัวใจ", "code": "6545-143-001", "vendor": "บจก.โอลิเวอร์ เมดิคอลซิสเต็ม", "acquisition": "ซื้อ", "date": "2011-11-30", "fund": "รายได้", "year": "2554", "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": "Y", "model": "ยี่ห้อ ScottCare  รุ่น TeleRehab", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 21, "name": "หม้อต้มแผ่นความร้อน ", "code": "6545-053-001.10", "vendor": null, "acquisition": "ซื้อ", "date": "2544-05-21", "fund": "งบประมาณ", "year": 2544, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 22, "name": "เครื่องดึงหลังอัตโนมัติ", "code": "6545-053-001.03", "vendor": null, "acquisition": "ซื้อ", "date": "2544-05-21", "fund": "งบประมาณ", "year": 2544, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 23, "name": "เครื่องออกกำลังกายแบบปืนเขา", "code": "7820-003-002", "vendor": null, "acquisition": "ซื้อ", "date": "2544-05-21", "fund": "งบประมาณ", "year": 2544, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 24, "name": "บาร์คู่ขนาน", "code": "6545-053-001.14", "vendor": null, "acquisition": "ซื้อ", "date": "2544-05-21", "fund": "งบประมาณ", "year": 2544, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 25, "name": "เตียงฝึกยืน แบบไฟฟ้า ขนาดผู้ใหญ่ (E;ectric file table adult size)", "code": "6545-053-004", "vendor": null, "acquisition": "ซื้อ", "date": "2544-12-21", "fund": "งบประมาณ", "year": 2544, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 26, "name": "โต๊ะบริหารขาและเข่า", "code": "6545-053-003", "vendor": null, "acquisition": "ซื้อ", "date": "2544-12-21", "fund": "งบประมาณ", "year": 2544, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 27, "name": "เครื่องดึงและดึงคอแบบอัตโนมัติหลังอัตโนมัติ ( Automatic pelvic&cervical teraction unit )", "code": "6545-053-008", "vendor": null, "acquisition": "ซื้อ", "date": "2546-06-02", "fund": "งบประมาณ", "year": 2546, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 28, "name": "เตียงฝึกยืน แบบไฟฟ้า ขนาดผู้ใหญ่ (E;ectric file table adult size)", "code": "6545-053-012", "vendor": null, "acquisition": "ซื้อ", "date": "2546-07-07", "fund": "งบประมาณ", "year": 2546, "qty": 1, "unit": "เตียง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องเก็บของ", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 29, "name": "เครื่องดึงและดึงคอแบบอัตโนมัติหลังอัตโนมัติ (Cervical and Lumbar traction )", "code": "6545-053-029", "vendor": null, "acquisition": "ซื้อ", "date": "2547-03-30", "fund": "งบประมาณ", "year": 2547, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": "ยี่ห้อ Emat Nonius รุ่น Elrac 471", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 30, "name": "เครื่องมือทางกายภาพบำบัด (เครื่องลดบวม)", "code": "6545-053-031", "vendor": null, "acquisition": "ซื้อ", "date": "2547-09-16", "fund": "สปสช", "year": 2547, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": "ITO MEDOMER CP-110A", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 31, "name": "เตียงฝึกยืนแบบใช้ไฟฟ้าขนาดเด็กโต", "code": "6545-053-040", "vendor": null, "acquisition": "ซื้อ", "date": "2549-05-31", "fund": "รายได้", "year": 2547, "qty": 1, "unit": "ตัว", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 32, "name": "เครื่องสั่นปอด", "code": "6545-088-005", "vendor": null, "acquisition": "ซื้อ", "date": "2553-10-27", "fund": "กองทุน", "year": 2553, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 33, "name": "ชุดอุปกรณ์ช่วยในการฝึกเดิน", "code": "6545-053-058", "vendor": null, "acquisition": "ซื้อ", "date": "2555-11-12", "fund": "งบประมาณ", "year": 2555, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องหุ่นยนต์ฝึกเดิน", "found": null, "model": "Robotic Gait training", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 34, "name": "เครื่องสั่นปอด", "code": "6545-088-006", "vendor": null, "acquisition": "บริจาค", "date": "2557-08-13", "fund": "บริจาค", "year": 2557, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 35, "name": "หูฟังสำหรับผู้ใหญ่", "code": "6545-148-003", "vendor": null, "acquisition": "ซื้อ", "date": "2559-05-19", "fund": "รายได้", "year": 2559, "qty": 1, "unit": "อัน", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 36, "name": "เครื่องสั่นปอด", "code": "6545-088-007", "vendor": null, "acquisition": "ซื้อ", "date": "2560-08-15", "fund": "รายได้", "year": 2560, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 37, "name": "ชุดหม้อต้มพร้อมแผ่นประคบร้อน ขนาด 24 แผ่น ต.องครักษ์อ.องครักษ์ จ.นครนายก", "code": "6545-053-067", "vendor": null, "acquisition": "ซื้อ", "date": "2561-02-01", "fund": "งบประมาณ", "year": 2561, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 38, "name": "เครื่องให้การรักษาด้วยคลื่นอัลตร้าซาวด์ร่วมกับกระแสไฟฟ้า", "code": "6545-053-070", "vendor": null, "acquisition": "บริจาค", "date": "2561-08-08", "fund": "บริจาค", "year": 2561, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 39, "name": "จักรยาน MONARK", "code": "7820-002-006", "vendor": "บจก.ลีวัฒนานันท์", "acquisition": "บริจาค", "date": "2561-08-08", "fund": "บริจาค", "year": 2561, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 40, "name": "อ่างแช่พาราฟิน ต.องครักษ์อ.องครักษ์ จ.นครนายก", "code": "6545-053-072", "vendor": null, "acquisition": "ซื้อ", "date": "2562-02-13", "fund": "งบประมาณ", "year": 2562, "qty": 1, "unit": "อ่าง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 41, "name": "เครื่องลดบวมด้วยการบีบของแรงลม ต.องครักษ์อ.องครักษ์ จ.นครนายก", "code": "6545-053-073", "vendor": null, "acquisition": "ซื้อ", "date": "2562-02-21", "fund": "งบประมาณ", "year": 2562, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 42, "name": "เครื่องให้การรักษาด้วยคลื่นอัลตร้าซาวด์ร่วมกับกระแสไฟฟ้า  ต.องครักษ์อ.องครักษ์ จ.นครนายก", "code": "6545-053-075", "vendor": null, "acquisition": "ซื้อ", "date": "2562-02-21", "fund": "งบประมาณ", "year": 2562, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 43, "name": "เครื่องให้การรักษาด้วยคลื่นอัลตร้าซาวด์ร่วมกับกระแสไฟฟ้า  ต.องครักษ์อ.องครักษ์ จ.นครนายก", "code": "6545-053-074", "vendor": null, "acquisition": "ซื้อ", "date": "2562-02-21", "fund": "งบประมาณ", "year": 2562, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 44, "name": "จักรยานออกกำลังกาย", "code": "7820-002-007", "vendor": null, "acquisition": "ซื้อ", "date": "2562-04-25", "fund": "งบประมาณ", "year": 2562, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": null, "model": "RT2", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 45, "name": "เครื่องวัดอุณหภูมิร่างกายทางหน้าผากด้วยระบบอินฟาเรด", "code": "5280-009-021", "vendor": null, "acquisition": "บริจาค", "date": "2563-03-03", "fund": "บริจาค", "year": 2563, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องไฟฟ้า", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 46, "name": "เครื่องกระตุ้นกล้ามเนื้อด้วยไฟฟ้าพร้อมอัลตร้าซาวด์", "code": "6545-119-005", "vendor": "บจก.เอ็นราฟ-โนเนียส เมดิคอล อิควิปเมนท์", "acquisition": "ซื้อ", "date": "2021-09-06", "fund": "รายได้", "year": "2564", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "วัดประสิทธฺเวช", "found": "Y", "model": "ยี่ห้อ Enraf-Nonius รุ่น Sonopuls 492", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 47, "name": "เครื่องวัดความดันโลหิตแบบมีฐานล้อเลื่อน", "code": "6585-003-249", "vendor": "บจ.เอสอาร์เอส แม็กซ์พลัส", "acquisition": "ซื้อ", "date": "2021-07-13", "fund": "รายได้", "year": "2564", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "วัดประสิทธฺเวช", "found": null, "model": "ยี่ห้อ Yuyue รุ่น YE680E", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 48, "name": "เครื่องวัดอุณหภูมิร่างกายทางหน้าผากด้วยระบบอินฟาเรด", "code": "5280-009-047", "vendor": null, "acquisition": "ซื้อ", "date": "2564-07-13", "fund": "รายได้", "year": 2564, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "วัดประสิทธฺเวช", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 49, "name": "หม้อต้มพร้อมแผ่นประคบร้อน ขนาดความจุไม่น้อยกว่า 24 แผ่น", "code": "6545-053-092", "vendor": null, "acquisition": "ซื้อ", "date": "2564-07-22", "fund": "รายได้", "year": 2564, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "วัดประสิทธฺเวช", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 50, "name": "เครื่องดึงคอและหลังอัตโนมัติพร้อมเตียงปรับด้วยไฟฟ้า", "code": "6545-053-093", "vendor": null, "acquisition": "ซื้อ", "date": "2564-08-18", "fund": "รายได้", "year": 2564, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "วัดประสิทธฺเวช", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 51, "name": "ราวฝึกเดิน", "code": "6545-053-093", "vendor": null, "acquisition": "ซื้อ", "date": "2564-08-18", "fund": "รายได้", "year": 2564, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "วัดประสิทธฺเวช", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 52, "name": "จักรยานออกกำลังกาย แบบนั่งพิง", "code": "7820-002-009", "vendor": null, "acquisition": "ซื้อ", "date": "2567-09-06", "fund": "รายได้", "year": 2564, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "วัดประสิทธฺเวช", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 53, "name": "เครืองผลิตออกซิเจนแบบเคลื่อนที่", "code": "-", "vendor": null, "acquisition": "บริจาค", "date": "-", "fund": "บริจาค", "year": null, "qty": null, "unit": null, "area": "งานเวชศาสตร์ฟื้นฟู", "note": "วัดประสิทธฺเวช", "found": null, "model": null, "disposal": null, "disposed": null, "good": null, "disposalYear": null}, {"seq": 54, "name": "เครื่องวิ่งไฟฟ้า", "code": "7820-001-001", "vendor": null, "acquisition": "ซื้อ", "date": "2001-05-21", "fund": "งบประมาณ", "year": 2544, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "กิจกรรมบำบัด", "found": null, "model": "ยี่ห้อ Kettler", "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 55, "name": "เครื่องฝึกเพื่อเพิ่มความแข็งแรงกล้ามเนื้อแบบให้ข้อมูลป้อนกลับ", "code": "6545-053-069", "vendor": null, "acquisition": "บริจาค", "date": "2018-08-15", "fund": "บริจาค", "year": 2561, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "กิจกรรมบำบัด", "found": null, "model": "Aspire2", "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 56, "name": "ชุดอุปกรณ์ฟื้นฟูสมรรถภาพในผู้สูงอายุและผู้ป่วยหลอดเลือดสมองที่มีอาการกล้ามเนื้ออ่อนแรง", "code": "6545-053-095", "vendor": null, "acquisition": "บริจาค", "date": "2020-09-15", "fund": "บริจาค", "year": 2564, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "กิจกรรมบำบัด", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 57, "name": "ชุดอุปกรณ์หุ่นยนต์ฝึกกล้ามเนื้อแขนและมือ (armeo)", "code": "6545-053-058", "vendor": "บริษัทออตโต บ๊อก เซาท์ อีสต์ เอเชีย จำกัด", "acquisition": "บริจาค", "date": "2012-11-12", "fund": "บริจาค", "year": 2549, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "กิจกรรมบำบัด", "found": null, "model": "ยี่ห้อ HOCOMA รุ่น Armeo spring", "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 58, "name": "เครื่องมือรักษาด้วยการเคลื่อนไหวทั้งมือและเท้า", "code": "6545-093-007", "vendor": "บจก.อินทิเกรทเต็ด เมทิคอล เซอร์วิส จำกัด", "acquisition": null, "date": "2014-03-27", "fund": "งบประมาณ", "year": "2557", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องออกกำลังกาย", "found": "Y", "model": "SUNG MC รุ่น SP-1000", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 59, "name": "เครื่องวัดความดันโลหิตแบบดิจิตอล", "code": "6585-003-233", "vendor": "บริษัท เอสอาร์เอส แมกซ์พลัส จำกัด", "acquisition": "ซื้อ", "date": "2020-04-10", "fund": "กองทุน", "year": "2563", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "กิจกรรมบำบัด", "found": null, "model": "ยี่ห้อ Yuwell รุ่น YE680E s/n:H180807011", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 58, "name": "อ่างต้มเฝือกพลาสติก", "code": "6530-048-001", "vendor": "บริษัท วีเอส เอ็นจิเนียริ่ง จำกัด", "acquisition": "ซื้อ", "date": "2550-09-03", "fund": "สปสช.", "year": 2550, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องกายอุปกรณ์", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 59, "name": "ตู้อบอินฟราเรดพร้อมตู้เก็บพลาสติก", "code": "6545-129-001", "vendor": "มูลนิธิขาเทียมฯ", "acquisition": "ซื้อ", "date": "2552-01-16", "fund": "สปสช.", "year": 2552, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องกายอุปกรณ์", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 60, "name": "ชุดเครื่องมือแผ่นรองฝ่าเท้าและรองเท้า", "code": "6545-053-059", "vendor": "บริษัทเอลท์แคร์เวริคช๊อป จำกัด", "acquisition": "ซื้อ", "date": "2556-09-13", "fund": "รายได้", "year": 2556, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องกายอุปกรณ์", "found": null, "model": "ยี่ห้อHealcare Orthopedic รุ่น HC-SM", "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 61, "name": "ชุดอุปกรณ์สำหรับผลิตขาเทียม", "code": "6545-053-060", "vendor": "บริษัทออตโตบ๊อก เซาท์ อิสต์ เอเชีย", "acquisition": null, "date": "2557-03-24", "fund": null, "year": null, "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องกายอุปกรณ์", "found": null, "model": "ยี่ห้อออตโต้ บ๊อก", "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 62, "name": "เครื่องวัดความดันโลหิตแบบดิจิตอล", "code": "6585-003-231", "vendor": "บริษัท เอสอาร์เอส แมกซ์พลัส จำกัด", "acquisition": "ซื้อ", "date": "2020-04-10", "fund": "กองทุน", "year": "2563", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "นวดแผนไทย", "found": "Y", "model": "ยี่ห้อ Yuwell รุ่น YE680E s/n:H180807011", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 63, "name": "เครื่องวัดความดันโลหิตแบบดิจิตอล", "code": null, "vendor": null, "acquisition": null, "date": null, "fund": null, "year": null, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "นวดแผนไทย", "found": "Y", "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 64, "name": "เครื่องวัดความดันโลหิตแบบดิจิตอล", "code": null, "vendor": null, "acquisition": null, "date": null, "fund": null, "year": null, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "นวดแผนไทย", "found": "Y", "model": null, "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 65, "name": "เครื่องให้การรักษาด้วยคลื่นกระแทก ตำบลองครักษ์ อำเภอองครักษ์ จังหวัดนครนายก", "code": "6545-053-068", "vendor": "บจ.อินทิเกรทเต็ด เมดิคอล เซอร์วิส ", "acquisition": "ซื้อ", "date": "2018-03-06", "fund": "งบประมาณ", "year": 2561, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": null, "model": "ยี่ห้อ Storz รุ่น Duolith SD 1 Tower", "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 66, "name": "V-actor", "code": "6545-053-071", "vendor": "บจ.อินทิเกรทเต็ด เมดิคอล เซอร์วิส ", "acquisition": "บริจาค", "date": "2018-08-08", "fund": "บริจาค", "year": 2561, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 67, "name": "เครื่องให้การรัักษาด้วยแสงเลเซอร์กำลังสูง", "code": "6545-090-011", "vendor": "บมจ.เมตตา เมดเทค", "acquisition": "ซื้อ", "date": 2018, "fund": "กองทุน", "year": 2561, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": null, "model": "ยี่ห้อ GIGAALASER รุ่น VELES II", "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 68, "name": "ชุดเครื่องกระตุ้นด้วยแม่เหล็กไฟฟ้า", "code": "6545-053-078", "vendor": "บจ.เกตซ์ เฮลท์แคร์ (ประเทศไทย)", "acquisition": "ซื้อ", "date": "2021-02-23", "fund": "กองทุน", "year": 2564, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": null, "model": "ยี่่ห้อ Magventure  รุ่น MagPro R30", "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 69, "name": "เตียงสำหรับดัดดึงข้อต่อและกระดูกสันหลังปรับระดับโดยใช้ระบบไฟฟ้า", "code": "6545-053-077", "vendor": "บจก.เอ็นราฟ-โนเนียส เมดิคอล", "acquisition": "ซื้อ", "date": "2020-12-07", "fund": "กองทุน", "year": 2563, "qty": 1, "unit": "เตียง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 70, "name": "เครื่องวัดความดันโลหิตชนิดล้อเลื่อน", "code": "6585-002-093", "vendor": null, "acquisition": "ซื้อ", "date": "2011-02-28", "fund": "รายได้", "year": 2554, "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": null, "model": null, "disposal": null, "disposed": "มจ", "good": 1, "disposalYear": null}, {"seq": 71, "name": "เครื่องวัดความดันโลหิตแบบตั้งโต๊ะ", "code": "6585-003-252", "vendor": "บจ.รีโซลิค", "acquisition": "ซื้อ", "date": "2021-07-23", "fund": "กองทุน", "year": "2564", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": null, "model": "ยี่ห้อ Spirit รุ่น CK301", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 72, "name": "เครื่องชั่งน้ำหนักอัตโนมัติพร้อมที่วัดส่วนสูง", "code": "6670-001-036", "vendor": "บจก.รีโซลิค", "acquisition": "ซื้อ", "date": "2015-04-29", "fund": "รายได้", "year": "2558", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": "Y", "model": "ยี่ห้อ NAGATA  รุ่น BW-2230 MH", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 73, "name": "เครื่องตรวจคลื่นไฟฟ้าของกล้ามเนื้อและระบบประสาทตำบลองครักษ์ อำเภอองครักษ์ จังหวัดนครนายก", "code": "6545-119-004", "vendor": "บริษัท บีเจซี เฮลท์แคร์ จำกัด", "acquisition": "ซื้อ", "date": "2018-02-06", "fund": "งบประมาณ", "year": "2561", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": null, "model": "ยี่ห้อ Natus รุ่น EDX", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 74, "name": "เครื่องตรวจคลื่นไฟฟ้าของกล้ามเนื้อและระบบประสาท", "code": "6545-119-001", "vendor": "บจก.บีเจซี เทรดดิ้ง", "acquisition": "ซื้อ", "date": "2007-06-18", "fund": "งบประมาณ", "year": "2550", "qty": 1, "unit": "ชุด", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": "Y", "model": "Medelec รุ่น Synergy T5EP S/N:07 0307", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}, {"seq": 75, "name": "เครื่องวัดการไหลเวียนของเลือด", "code": "6515-062-006", "vendor": "บจก.ยูแฟม คลินิก", "acquisition": "ซื้อ", "date": "2020-11-12", "fund": "กองทุน", "year": "2563", "qty": 1, "unit": "เครื่อง", "area": "งานเวชศาสตร์ฟื้นฟู", "note": "ห้องตรวจ", "found": null, "model": "ยี่ห้อ Huntleigh รุ่น Mini Doppler Dopplex", "disposal": null, "disposed": "มจ", "good": "1", "disposalYear": null}];
+const SUPP = [{"seq": 54, "name": "เครื่องวิ่งไฟฟ้า", "code": "7820-001-001", "note": "กิจกรรมบำบัด"}, {"seq": 55, "name": "เครื่องฝึกเพื่อเพิ่มความแข็งแรงกล้ามเนื้อแบบให้ข้อมูลป้อนกลับ", "code": "6545-053-069", "note": "กิจกรรมบำบัด"}, {"seq": 56, "name": "ชุดอุปกรณ์ฟื้นฟูสมรรถภาพในผู้สูงอายุและผู้ป่วยหลอดเลือดสมองที่มีอาการกล้ามเนื้ออ่อนแรง", "code": "6545-053-095", "note": "กิจกรรมบำบัด"}, {"seq": 57, "name": "ชุดอุปกรณ์หุ่นยนต์ฝึกกล้ามเนื้อแขนและมือ (armeo)", "code": "6545-053-058", "note": "กิจกรรมบำบัด"}, {"seq": 58, "name": "เครื่องมือรักษาด้วยการเคลื่อนไหวทั้งมือและเท้า", "code": "6545-093-007", "note": "ห้องออกกำลังกาย"}, {"seq": 59, "name": "เครื่องวัดความดันโลหิตแบบดิจิตอล", "code": "6585-003-233", "note": "กิจกรรมบำบัด"}, {"seq": 58, "name": "อ่างต้มเฝือกพลาสติก", "code": "6530-048-001", "note": "ห้องกายอุปกรณ์"}, {"seq": 59, "name": "ตู้อบอินฟราเรดพร้อมตู้เก็บพลาสติก", "code": "6545-129-001", "note": "ห้องกายอุปกรณ์"}, {"seq": 60, "name": "ชุดเครื่องมือแผ่นรองฝ่าเท้าและรองเท้า", "code": "6545-053-059", "note": "ห้องกายอุปกรณ์"}, {"seq": 61, "name": "ชุดอุปกรณ์สำหรับผลิตขาเทียม", "code": "6545-053-060", "note": "ห้องกายอุปกรณ์"}, {"seq": 62, "name": "เครื่องวัดความดันโลหิตแบบดิจิตอล", "code": "6585-003-231", "note": "นวดแผนไทย"}, {"seq": 63, "name": "เครื่องวัดความดันโลหิตแบบดิจิตอล", "code": null, "note": "นวดแผนไทย"}, {"seq": 64, "name": "เครื่องวัดความดันโลหิตแบบดิจิตอล", "code": null, "note": "นวดแผนไทย"}, {"seq": 65, "name": "เครื่องให้การรักษาด้วยคลื่นกระแทก ตำบลองครักษ์ อำเภอองครักษ์ จังหวัดนครนายก", "code": "6545-053-068", "note": "ห้องตรวจ"}, {"seq": 66, "name": "V-actor", "code": "6545-053-071", "note": "ห้องตรวจ"}, {"seq": 67, "name": "เครื่องให้การรัักษาด้วยแสงเลเซอร์กำลังสูง", "code": "6545-090-011", "note": "ห้องตรวจ"}, {"seq": 68, "name": "ชุดเครื่องกระตุ้นด้วยแม่เหล็กไฟฟ้า", "code": "6545-053-078", "note": "ห้องตรวจ"}, {"seq": 69, "name": "เตียงสำหรับดัดดึงข้อต่อและกระดูกสันหลังปรับระดับโดยใช้ระบบไฟฟ้า", "code": "6545-053-077", "note": "ห้องตรวจ"}, {"seq": 70, "name": "เครื่องวัดความดันโลหิตชนิดล้อเลื่อน", "code": "6585-002-093", "note": "ห้องตรวจ"}, {"seq": 71, "name": "เครื่องวัดความดันโลหิตแบบตั้งโต๊ะ", "code": "6585-003-252", "note": "ห้องตรวจ"}, {"seq": 72, "name": "เครื่องชั่งน้ำหนักอัตโนมัติพร้อมที่วัดส่วนสูง", "code": "6670-001-036", "note": "ห้องตรวจ"}, {"seq": 73, "name": "เครื่องตรวจคลื่นไฟฟ้าของกล้ามเนื้อและระบบประสาทตำบลองครักษ์", "code": "6545-119-004", "note": "ห้องตรวจ"}, {"seq": 74, "name": "เครื่องตรวจคลื่นไฟฟ้าของกล้ามเนื้อและระบบประสาท", "code": "6545-119-001", "note": "ห้องตรวจ"}, {"seq": 75, "name": "เครื่องวัดการไหลเวียนของเลือด", "code": "6515-062-006", "note": "ห้องตรวจ"}];
+const DEFAULT_USERS = [
+  { username: "admin", pass: "1234", name: "ผู้ดูแลระบบ (Admin)", dept: "งานเวชศาสตร์ฟื้นฟู", role: "Admin" },
+  { username: "pt_staff", pass: "1234", name: "นักกายภาพบำบัด (Staff)", dept: "งานเวชศาสตร์ฟื้นฟู", role: "Staff" },
+  { username: "viewer", pass: "1234", name: "ผู้ตรวจสอบ (Viewer)", dept: "งานเวชศาสตร์ฟื้นฟู", role: "Viewer" }
+];
+
+// ==================== STATE ====================
+let DATA = [];
+let USERS = [];
+let AUDIT = [];
+let CURRENT_USER = null;
+let cloudDb = null;
+let isCloudConnected = false;
+let activeServiceEquipment = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const months = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+function makeId(prefix = "eq") {
+  return prefix + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+}
+
+// ==================== INDEXEDDB (HIGH-CAPACITY CHROME STORAGE) ====================
+const DB_NAME = "PT_Equipment_Central_DB";
+const DB_VER = 1;
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(key) {
+  try {
+    const db = await openIDB();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction("kv", "readonly");
+      const req = tx.objectStore("kv").get(key);
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  } catch (e) {
+    try { const raw = localStorage.getItem("pt_fb_" + key); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+  }
+}
+async function idbSet(key, val) {
+  try {
+    const db = await openIDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(val, key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  } catch (e) {
+    try { localStorage.setItem("pt_fb_" + key, JSON.stringify(val)); } catch (_) {}
+  }
+}
+
+// ==================== PERSISTENCE & CLOUD SYNC ====================
+async function persistAll(syncCloud = true) {
+  await idbSet("records", DATA);
+  await idbSet("users", USERS);
+  await idbSet("audit", AUDIT);
+  if (syncCloud && isCloudConnected && cloudDb) {
+    try {
+      await cloudDb.collection("pt_central_system").doc("state").set({
+        records: DATA,
+        users: USERS,
+        audit: AUDIT.slice(0, 300),
+        updatedAt: new Date().toISOString(),
+        updatedBy: CURRENT_USER?.name || "System"
+      });
+      $("saveState").textContent = "ซิงค์ข้อมูลขึ้นฐานข้อมูลกลางออนไลน์แล้ว · " + new Date().toLocaleTimeString("th-TH");
+    } catch (err) {
+      console.error("Cloud sync error:", err);
+      $("saveState").textContent = "บันทึกในเครื่องแล้ว (ซิงค์ Cloud ไม่สำเร็จ: ตรวจสอบขนาดไฟล์หรือสิทธิ์ Firestore)";
+    }
+  } else {
+    $("saveState").textContent = "บันทึกในฐานข้อมูล Google Chrome (IndexedDB) แล้ว · " + new Date().toLocaleTimeString("th-TH");
+  }
+}
+
+function logAudit(action, detail) {
+  AUDIT.unshift({
+    id: makeId("aud"),
+    time: new Date().toLocaleString("th-TH"),
+    actor: CURRENT_USER ? CURRENT_USER.name : "System",
+    role: CURRENT_USER ? CURRENT_USER.role : "Admin",
+    action,
+    detail
+  });
+  if (AUDIT.length > 500) AUDIT = AUDIT.slice(0, 500);
+}
+
+// ==================== FIREBASE COMPAT LOADER (WORKS ON FILE:// & HTTPS) ====================
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function initFirebaseFromConfig(cfg) {
+  try {
+    await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+    await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    cloudDb = firebase.firestore();
+    isCloudConnected = true;
+    $("cloudStatusBtn").classList.add("online");
+    $("cloudStatusText").textContent = "ออนไลน์ · ซิงค์ฐานข้อมูลกลางแล้ว";
+
+    cloudDb.collection("pt_central_system").doc("state").onSnapshot(doc => {
+      if (doc.exists) {
+        const d = doc.data();
+        if (Array.isArray(d.records)) DATA = d.records;
+        if (Array.isArray(d.users) && d.users.length) USERS = d.users;
+        if (Array.isArray(d.audit)) AUDIT = d.audit;
+        persistAll(false);
+        populateFilters();
+        render();
+        renderAudit();
+        renderUsers();
+      } else {
+        persistAll(true);
+      }
+    });
+    showToast("เชื่อมต่อฐานข้อมูลกลาง Firebase สำเร็จ");
+  } catch (err) {
+    console.error(err);
+    isCloudConnected = false;
+    $("cloudStatusBtn").classList.remove("online");
+    $("cloudStatusText").textContent = "โหมดในเครื่อง (Chrome) · ตั้งค่าออนไลน์";
+    showToast("เชื่อมต่อ Cloud ไม่สำเร็จ ใช้งานโหมดในเครื่องแทน");
+  }
+}
+
+function openCloudModal() {
+  const saved = localStorage.getItem("pt_firebase_config") || "";
+  $("firebaseConfigInput").value = saved;
+  $("cloudModal").classList.add("show");
+}
+function closeCloudModal() { $("cloudModal").classList.remove("show"); }
+async function connectCloud() {
+  const raw = $("firebaseConfigInput").value.trim();
+  try {
+    const cfg = JSON.parse(raw);
+    if (!cfg.apiKey || !cfg.projectId) throw new Error("Missing keys");
+    localStorage.setItem("pt_firebase_config", JSON.stringify(cfg, null, 2));
+    closeCloudModal();
+    await initFirebaseFromConfig(cfg);
+  } catch (e) {
+    alert("รูปแบบ Firebase Config JSON ไม่ถูกต้อง กรุณาตรวจสอบเครื่องหมายคำพูดและปีกกา");
+  }
+}
+function disconnectCloud() {
+  localStorage.removeItem("pt_firebase_config");
+  isCloudConnected = false;
+  cloudDb = null;
+  $("cloudStatusBtn").classList.remove("online");
+  $("cloudStatusText").textContent = "โหมดในเครื่อง (Chrome) · ตั้งค่าออนไลน์";
+  closeCloudModal();
+  showToast("สลับกลับเป็นโหมดในเครื่อง (Google Chrome) แล้ว");
+}
+
+// ==================== RBAC & USER ACCESS ====================
+function canEdit() { return CURRENT_USER && (CURRENT_USER.role === "Admin" || CURRENT_USER.role === "Staff"); }
+function isAdmin() { return CURRENT_USER && CURRENT_USER.role === "Admin"; }
+
+function updateUserUI() {
+  if (!CURRENT_USER) CURRENT_USER = USERS[0] || DEFAULT_USERS[0];
+  $("userDisplayName").textContent = CURRENT_USER.name;
+  $("userAvatar").textContent = (CURRENT_USER.name || "U").charAt(0).toUpperCase();
+  const rb = $("userRoleBadge");
+  rb.textContent = CURRENT_USER.role;
+  rb.className = "role-badge " + CURRENT_USER.role;
+
+  $("btnAddEq").style.display = canEdit() ? "" : "none";
+  $("lblImportBackup").style.display = isAdmin() ? "" : "none";
+  $("btnAddUser").style.display = isAdmin() ? "" : "none";
+  $("serviceFormCard").style.display = canEdit() ? "" : "none";
+}
+
+function openLoginModal() { $("loginModal").classList.add("show"); }
+function closeLoginModal() { $("loginModal").classList.remove("show"); }
+async function handleLogin(e) {
+  e.preventDefault();
+  const u = $("loginUser").value.trim();
+  const p = $("loginPass").value;
+  const found = USERS.find(x => x.username === u && x.pass === p);
+  if (!found) { alert("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"); return; }
+  CURRENT_USER = found;
+  localStorage.setItem("pt_current_user", found.username);
+  logAudit("LOGIN", `เข้าสู่ระบบด้วยบัญชี ${found.username} (${found.role})`);
+  await persistAll();
+  updateUserUI();
+  render();
+  renderAudit();
+  renderUsers();
+  closeLoginModal();
+  showToast("เข้าสู่ระบบในชื่อ " + found.name);
+}
+
+function openUserModal() {
+  if (!isAdmin()) return alert("เฉพาะ Admin เท่านั้นที่เพิ่มผู้ใช้งานได้");
+  $("userForm").reset();
+  $("userModal").classList.add("show");
+}
+function closeUserModal() { $("userModal").classList.remove("show"); }
+async function saveUser(e) {
+  e.preventDefault();
+  if (!isAdmin()) return;
+  const username = $("u_username").value.trim();
+  if (USERS.some(u => u.username === username)) return alert("ชื่อผู้ใช้นี้มีอยู่แล้ว");
+  const newUser = {
+    username,
+    pass: $("u_pass").value,
+    name: $("u_name").value.trim(),
+    dept: $("u_dept").value.trim(),
+    role: $("u_role").value
+  };
+  USERS.push(newUser);
+  logAudit("USER_MGMT", `เพิ่มผู้ใช้งาน ${newUser.username} (${newUser.name}) สิทธิ์ ${newUser.role}`);
+  await persistAll();
+  closeUserModal();
+  renderUsers();
+  renderAudit();
+  showToast("เพิ่มผู้ใช้งานเรียบร้อยแล้ว");
+}
+async function changeUserRole(username, role) {
+  if (!isAdmin()) return;
+  const u = USERS.find(x => x.username === username);
+  if (!u) return;
+  u.role = role;
+  logAudit("USER_MGMT", `เปลี่ยนสิทธิ์ผู้ใช้ ${username} เป็น ${role}`);
+  await persistAll();
+  if (CURRENT_USER.username === username) { CURRENT_USER.role = role; updateUserUI(); }
+  renderUsers();
+  renderAudit();
+  showToast("อัปเดตสิทธิ์เรียบร้อย");
+}
+async function deleteUser(username) {
+  if (!isAdmin()) return;
+  if (username === CURRENT_USER.username) return alert("ไม่สามารถลบบัญชีที่กำลังใช้งานอยู่ได้");
+  if (!confirm("ยืนยันลบผู้ใช้งาน " + username + " ?")) return;
+  USERS = USERS.filter(u => u.username !== username);
+  logAudit("USER_MGMT", `ลบผู้ใช้งาน ${username}`);
+  await persistAll();
+  renderUsers();
+  renderAudit();
+}
+
+// ==================== FILTERS & RENDER ====================
+function parseDate(s) {
+  if (!s || s === "-" || typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const p = s.split("-").map(Number);
+  return { y: p[0], m: p[1], d: p[2] };
+}
+
+function populateFilters() {
+  const curY = $("year").value, curP = $("place").value;
+  $("year").innerHTML = '<option value="">ทุกปี</option>';
+  [...new Set(DATA.map(x => String(x.year ?? "")).filter(x => x && x !== "-" && x !== "null"))]
+    .sort((a, b) => a.localeCompare(b, "th", { numeric: true }))
+    .forEach(y => $("year").add(new Option(y, y)));
+  $("year").value = curY;
+
+  if ($("month").options.length <= 1) {
+    months.forEach((m, i) => $("month").add(new Option(m, String(i + 1).padStart(2, "0"))));
+  }
+
+  $("place").innerHTML = '<option value="">ทั้งหมด</option>';
+  [...new Set(DATA.map(x => x.note).filter(Boolean))].sort().forEach(p => $("place").add(new Option(p, p)));
+  $("place").value = curP;
+}
+
+function filtered() {
+  const q = $("q").value.trim().toLowerCase();
+  const m = $("month").value;
+  const y = $("year").value;
+  const f = $("found").value;
+  const p = $("place").value;
+  return DATA.filter(x =>
+    (!q || [x.name, x.code, x.model, x.vendor, x.note].some(v => String(v ?? "").toLowerCase().includes(q))) &&
+    (!m || String(parseDate(x.date)?.m ?? "").padStart(2, "0") === m) &&
+    (!y || String(x.year ?? "") === y) &&
+    (!f || (f === "Y" ? x.found === "Y" : f === "N" ? x.found === "N" : !x.found)) &&
+    (!p || x.note === p)
+  );
+}
+
+function render() {
+  const rows = filtered();
+  const qty = rows.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+  const yes = rows.filter(x => x.found === "Y").length;
+  const blank = rows.filter(x => !x.found).length;
+  const good = rows.filter(x => x.good !== null && x.good !== undefined && x.good !== "").length;
+  const totalDocs = rows.reduce((n, x) => n + (x.serviceLogs || []).length, 0);
+
+  const kpiCards = [
+    ["รายการครุภัณฑ์", rows.length, "จำนวนแถวในทะเบียนหลัก", '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>'],
+    ["จำนวนรวม (ชิ้น/เครื่อง)", qty, "รวมตามช่องจำนวนในทะเบียน", '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>'],
+    ["ตรวจพบ (ค่า Y)", yes, "ยืนยันพบในทะเบียนแล้ว", '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>'],
+    ["รอตรวจนับ (ไม่มีข้อมูล)", blank, "ควรตรวจพื้นที่จริงเพิ่มเติม", '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>'],
+    ["ใบสอบเทียบ / บำรุงรักษา", totalDocs, "เอกสารที่จัดเก็บในระบบ", '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>']
+  ];
+  $("kpis").innerHTML = kpiCards.map(a => `
+    <div class="kpi">
+      <div class="kpi-top"><div class="label">${a[0]}</div><div class="kpi-ico">${a[3]}</div></div>
+      <div class="num">${a[1].toLocaleString("th-TH")}</div>
+      <small>${a[2]}</small>
+    </div>
+  `).join("");
+
+  $("foundY").textContent = yes;
+  $("foundBlank").textContent = blank;
+  $("goodVal").textContent = good;
+  $("goodBlank").textContent = rows.length - good;
+
+  drawYear(rows);
+  drawFound(yes, rows.length - yes);
+
+  const editable = canEdit();
+  const admin = isAdmin();
+
+  $("tbody").innerHTML = rows.map(x => `
+    <tr>
+      <td>${x.photo ? `<img class="photo" alt="รูปครุภัณฑ์" src="${x.photo}" onclick="previewImage('${x._id}')">` : '<span class="tag">ไม่มีรูป</span>'}</td>
+      <td><b>${esc(x.seq)}</b><small>${esc(x.code)}</small></td>
+      <td><b>${esc(x.name)}</b><small>${esc(x.vendor)}</small></td>
+      <td>${esc(x.date)}</td>
+      <td>${esc(x.year)}</td>
+      <td>${esc(x.note)}</td>
+      <td>${esc(x.model)}</td>
+      <td>${x.found === "Y" ? '<span class="tag good">Y</span>' : x.found === "N" ? '<span class="tag miss">N</span>' : '<span class="tag warn">ไม่มีข้อมูล</span>'}</td>
+      <td>${esc(x.good)}</td>
+      <td>${editable ? `<label class="tag photoInput" style="cursor:pointer">แนบ/เปลี่ยนรูป<input type="file" accept="image/*" hidden onchange="quickPhoto('${x._id}',this)"></label>` : '<span class="muted">—</span>'}</td>
+      <td><button type="button" class="secondary" onclick="openServiceLog('${x._id}')">ประวัติ (${(x.serviceLogs || []).length})</button></td>
+      <td>
+        <div class="rowactions">
+          ${editable ? `<button type="button" onclick="editEquipment('${x._id}')">แก้ไข</button>` : ''}
+          ${admin ? `<button type="button" class="danger" onclick="deleteEquipment('${x._id}')">ลบ</button>` : ''}
+          ${!editable ? '<span class="muted">อ่านอย่างเดียว</span>' : ''}
+        </div>
+      </td>
+    </tr>
+  `).join("") || '<tr><td colspan="12" class="empty">ไม่พบข้อมูลตามตัวกรอง</td></tr>';
+
+  $("count").textContent = `แสดง ${rows.length} จาก ${DATA.length} รายการในทะเบียนหลัก`;
+}
+
+function drawYear(rows) {
+  const c = {};
+  rows.forEach(x => {
+    let y = String(x.year ?? "ไม่ระบุ");
+    if (!y || y === "-" || y === "null") y = "ไม่ระบุ";
+    c[y] = (c[y] || 0) + 1;
+  });
+  let keys = Object.keys(c).sort((a, b) => a.localeCompare(b, "th", { numeric: true }));
+  if (keys.length > 12) keys = keys.slice(-12);
+  const max = Math.max(1, ...keys.map(k => c[k]));
+  const w = 640, h = 215, left = 36, bar = Math.min(34, (w - left - 10) / Math.max(keys.length, 1) - 8);
+  const bars = keys.map((k, i) => {
+    const bh = (c[k] / max) * 150;
+    const x = left + i * ((w - left - 10) / Math.max(keys.length, 1));
+    const y = 178 - bh;
+    return `<rect x="${x}" y="${y}" width="${bar}" height="${bh}" rx="6" fill="url(#pinkBar)"/><text x="${x + bar / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#7e4860">${c[k]}</text><text x="${x + bar / 2}" y="196" text-anchor="middle" font-size="10.5" fill="#846072">${esc(k)}</text>`;
+  }).join("");
+  $("yearChart").innerHTML = `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img"><defs><linearGradient id="pinkBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d85a84"/><stop offset="100%" stop-color="#f5a5c0"/></linearGradient></defs><line x1="30" y1="178" x2="630" y2="178" stroke="#f0d3df"/>${bars}</svg>`;
+}
+
+function drawFound(y, n) {
+  const total = y + n, ratio = total ? y / total : 0, circ = 2 * Math.PI * 70, dash = circ * ratio;
+  $("foundChart").innerHTML = `<svg viewBox="0 0 220 185" style="width:100%;height:185px"><circle cx="110" cy="90" r="70" fill="none" stroke="#fae0ea" stroke-width="22"/><circle cx="110" cy="90" r="70" fill="none" stroke="#d85a84" stroke-width="22" stroke-linecap="round" stroke-dasharray="${dash} ${circ - dash}" transform="rotate(-90 110 90)"/><text x="110" y="86" text-anchor="middle" font-size="27" font-weight="800" fill="#3c2230">${total ? Math.round(ratio * 100) : 0}%</text><text x="110" y="107" text-anchor="middle" font-size="11.5" fill="#846072">มีค่า Y</text></svg><div style="text-align:center;font-size:13px;margin-bottom:6px"><b>${y}</b> มีค่า Y · <b>${n}</b> ไม่มีข้อมูล / N</div>`;
+}
+
+function renderAudit() {
+  const q = ($("auditQ")?.value || "").trim().toLowerCase();
+  const type = $("auditType")?.value || "";
+  const list = AUDIT.filter(a => (!type || a.action === type) && (!q || (a.actor + a.detail + a.action).toLowerCase().includes(q)));
+  $("auditBody").innerHTML = list.map(a => `
+    <tr>
+      <td style="white-space:nowrap">${esc(a.time)}</td>
+      <td><b>${esc(a.actor)}</b></td>
+      <td><span class="role-badge ${esc(a.role)}">${esc(a.role)}</span></td>
+      <td><span class="tag">${esc(a.action)}</span></td>
+      <td>${esc(a.detail)}</td>
+    </tr>
+  `).join("") || '<tr><td colspan="5" class="empty">ยังไม่มีประวัติการแก้ไข</td></tr>';
+}
+
+function renderUsers() {
+  const admin = isAdmin();
+  $("userBody").innerHTML = USERS.map(u => `
+    <tr>
+      <td><b>${esc(u.username)}</b></td>
+      <td>${esc(u.name)}</td>
+      <td>${esc(u.dept)}</td>
+      <td>
+        ${admin ? `
+          <select style="width:130px;padding:5px 8px" onchange="changeUserRole('${esc(u.username)}', this.value)">
+            <option value="Admin" ${u.role==="Admin"?"selected":""}>Admin</option>
+            <option value="Staff" ${u.role==="Staff"?"selected":""}>Staff</option>
+            <option value="Viewer" ${u.role==="Viewer"?"selected":""}>Viewer</option>
+          </select>
+        ` : `<span class="role-badge ${esc(u.role)}">${esc(u.role)}</span>`}
+      </td>
+      <td>${admin && u.username !== CURRENT_USER?.username ? `<button type="button" class="danger" style="padding:5px 10px;font-size:12px" onclick="deleteUser('${esc(u.username)}')">ลบ</button>` : '<span class="muted">—</span>'}</td>
+    </tr>
+  `).join("");
+}
+
+// ==================== EQUIPMENT CRUD ====================
+function openForm() {
+  if (!canEdit()) return alert("สิทธิ์ของคุณไม่สามารถเพิ่มข้อมูลได้");
+  $("equipmentForm").reset();
+  $("f_id").value = "";
+  $("f_preview").style.display = "none";
+  $("formTitle").textContent = "เพิ่มครุภัณฑ์ใหม่";
+  $("editModal").classList.add("show");
+}
+function closeForm() { $("editModal").classList.remove("show"); }
+
+function editEquipment(id) {
+  if (!canEdit()) return;
+  const x = DATA.find(r => r._id === id);
+  if (!x) return;
+  openForm();
+  $("formTitle").textContent = "แก้ไขข้อมูลครุภัณฑ์";
+  $("f_id").value = id;
+  ["seq","name","code","vendor","acquisition","date","year","fund","qty","unit","area","note","model","found","good","disposalYear","extra"]
+    .forEach(k => { if ($("f_" + k)) $("f_" + k).value = x[k] ?? ""; });
+  if (x.photo) { $("f_preview").src = x.photo; $("f_preview").style.display = "block"; }
+}
+
+function previewFormPhoto(input) {
+  const f = input.files?.[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { $("f_preview").src = r.result; $("f_preview").style.display = "block"; };
+  r.readAsDataURL(f);
+}
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 960 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", 0.78));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveEquipment(e) {
+  e.preventDefault();
+  if (!canEdit()) return;
+  const id = $("f_id").value;
+  const isNew = !id;
+  const x = DATA.find(r => r._id === id) || { _id: makeId("eq"), serviceLogs: [] };
+  ["seq","name","code","vendor","acquisition","date","year","fund","qty","unit","area","note","model","found","good","disposalYear","extra"]
+    .forEach(k => {
+      const v = $("f_" + k)?.value ?? "";
+      x[k] = v === "" ? null : v;
+    });
+  if (x.qty !== null) x.qty = Number(x.qty);
+  const file = $("f_photo").files[0];
+  if (file) {
+    try { x.photo = await compressImage(file); } catch (err) { alert("อ่านรูปภาพไม่สำเร็จ"); return; }
+  }
+  if (isNew) DATA.unshift(x);
+  logAudit(isNew ? "CREATE" : "UPDATE", `${isNew ? "เพิ่ม" : "แก้ไข"}ครุภัณฑ์: ${x.name} (รหัส ${x.code || "—"})`);
+  await persistAll();
+  populateFilters();
+  closeForm();
+  render();
+  renderAudit();
+  showToast(isNew ? "เพิ่มครุภัณฑ์ใหม่เรียบร้อย" : "บันทึกการแก้ไขเรียบร้อย");
+}
+
+async function quickPhoto(id, input) {
+  if (!canEdit()) return;
+  const file = input.files?.[0];
+  const x = DATA.find(r => r._id === id);
+  if (!file || !x) return;
+  try {
+    x.photo = await compressImage(file);
+    logAudit("UPDATE", `อัปเดตรูปภาพครุภัณฑ์: ${x.name} (${x.code || "—"})`);
+    await persistAll();
+    render();
+    renderAudit();
+    showToast("อัปโหลดรูปภาพเรียบร้อย");
+  } catch (e) {
+    alert("ไม่สามารถเพิ่มรูปภาพได้");
+  }
+}
+
+async function deleteEquipment(id) {
+  if (!isAdmin()) return alert("เฉพาะ Admin เท่านั้นที่ลบครุภัณฑ์ได้");
+  const x = DATA.find(r => r._id === id);
+  if (!x) return;
+  if (!confirm(`ยืนยันลบรายการ “${x.name || ""}” ?`)) return;
+  DATA = DATA.filter(r => r._id !== id);
+  logAudit("DELETE", `ลบครุภัณฑ์: ${x.name} (รหัส ${x.code || "—"})`);
+  await persistAll();
+  populateFilters();
+  render();
+  renderAudit();
+  showToast("ลบรายการครุภัณฑ์แล้ว");
+}
+
+// ==================== SERVICE / CALIBRATION DOCS ====================
+function openServiceLog(id) {
+  const x = DATA.find(r => r._id === id);
+  if (!x) return;
+  activeServiceEquipment = id;
+  $("serviceEquipmentId").value = id;
+  $("serviceEquipmentName").textContent = `${x.name || "ไม่ระบุชื่อ"} · รหัส ${x.code || "ไม่มีรหัส"}`;
+  $("serviceForm").reset();
+  $("serviceEquipmentId").value = id;
+  $("s_year").value = new Date().getFullYear() + 543;
+  $("s_recorder").value = CURRENT_USER?.name || "";
+  $("serviceModal").classList.add("show");
+  renderServiceHistory(x);
+}
+function closeServiceLog() { $("serviceModal").classList.remove("show"); activeServiceEquipment = null; }
+
+function renderServiceHistory(x) {
+  const logs = (x.serviceLogs || []).slice().sort((a, b) => String(b.year).localeCompare(String(a.year)) || String(b.date).localeCompare(String(a.date)));
+  const editable = canEdit();
+  $("serviceHistory").innerHTML = logs.length ? `
+    <table style="min-width:680px">
+      <thead><tr><th>ปี</th><th>ประเภท</th><th>วันที่</th><th>บริษัท / เลขที่</th><th>ผล</th><th>ครั้งถัดไป</th><th>เอกสาร</th><th></th></tr></thead>
+      <tbody>
+        ${logs.map(l => `
+          <tr>
+            <td><b>${esc(l.year)}</b></td>
+            <td>${esc(l.type)}</td>
+            <td>${esc(l.date || "—")}</td>
+            <td>${esc(l.company || "—")}<small>${esc(l.cert || "")}</small></td>
+            <td><span class="tag ${l.result==="ผ่าน"?"good":l.result==="ไม่ผ่าน"?"miss":"warn"}">${esc(l.result || "ไม่ระบุ")}</span></td>
+            <td>${esc(l.next || "—")}</td>
+            <td>
+              ${l.fileData ? `<button type="button" class="secondary" style="padding:5px 9px;font-size:11.5px" onclick="previewDoc('${x._id}','${l.id}')">เปิดดู</button> <a class="tag" href="${l.fileData}" download="${esc(l.fileName || "report")}" style="text-decoration:none">ดาวน์โหลด</a>` : "ไม่มีไฟล์"}
+            </td>
+            <td>${editable ? `<button type="button" class="danger" style="padding:5px 9px;font-size:11.5px" onclick="deleteServiceLog('${l.id}')">ลบ</button>` : ""}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  ` : '<div class="empty">ยังไม่มีประวัติสอบเทียบหรือบำรุงรักษาที่บันทึกไว้</div>';
+}
+
+function saveServiceLog(e) {
+  e.preventDefault();
+  if (!canEdit()) return;
+  const id = $("serviceEquipmentId").value;
+  const x = DATA.find(r => r._id === id);
+  const file = $("s_file").files[0];
+  if (!x || !file) return;
+  if (file.size > 5 * 1024 * 1024) { alert("ไฟล์มีขนาดเกิน 5 MB กรุณาลดขนาดก่อนแนบ"); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const log = {
+      id: makeId("srv"),
+      year: $("s_year").value,
+      type: $("s_type").value,
+      date: $("s_date").value,
+      company: $("s_company").value,
+      cert: $("s_cert").value,
+      result: $("s_result").value,
+      next: $("s_next").value,
+      recorder: $("s_recorder").value || CURRENT_USER?.name || "",
+      note: $("s_note").value,
+      fileName: file.name,
+      fileType: file.type,
+      fileData: reader.result
+    };
+    x.serviceLogs = x.serviceLogs || [];
+    x.serviceLogs.push(log);
+    logAudit("UPLOAD_DOC", `แนบเอกสาร ${log.type} ปี ${log.year} (${file.name}) ให้ ${x.name}`);
+    await persistAll();
+    $("serviceForm").reset();
+    $("serviceEquipmentId").value = id;
+    $("s_year").value = new Date().getFullYear() + 543;
+    $("s_recorder").value = CURRENT_USER?.name || "";
+    renderServiceHistory(x);
+    render();
+    renderAudit();
+    showToast("บันทึกใบรายงานเรียบร้อยแล้ว");
+  };
+  reader.onerror = () => alert("อ่านไฟล์ไม่สำเร็จ");
+  reader.readAsDataURL(file);
+}
+
+async function deleteServiceLog(logId) {
+  if (!canEdit()) return;
+  const x = DATA.find(r => r._id === activeServiceEquipment);
+  if (!x || !confirm("ยืนยันลบประวัติและไฟล์รายงานนี้?")) return;
+  x.serviceLogs = (x.serviceLogs || []).filter(l => l.id !== logId);
+  logAudit("DELETE_DOC", `ลบใบรายงานสอบเทียบ/บำรุงรักษา ของ ${x.name}`);
+  await persistAll();
+  renderServiceHistory(x);
+  render();
+  renderAudit();
+  showToast("ลบใบรายงานแล้ว");
+}
+
+// ==================== PREVIEW IMAGE & PDF ====================
+function previewImage(eqId) {
+  const x = DATA.find(r => r._id === eqId);
+  if (!x || !x.photo) return;
+  $("previewTitle").textContent = x.name || "รูปครุภัณฑ์";
+  $("previewContent").innerHTML = `<img src="${x.photo}" style="max-width:100%;max-height:74vh;border-radius:12px;border:1px solid var(--line)">`;
+  $("previewModal").classList.add("show");
+}
+function previewDoc(eqId, logId) {
+  const x = DATA.find(r => r._id === eqId);
+  const l = (x?.serviceLogs || []).find(s => s.id === logId);
+  if (!l || !l.fileData) return;
+  $("previewTitle").textContent = `${l.type} (${l.year}) · ${l.fileName}`;
+  if ((l.fileType || "").includes("pdf") || l.fileData.startsWith("data:application/pdf")) {
+    $("previewContent").innerHTML = `<iframe src="${l.fileData}" style="width:100%;height:74vh;border:1px solid var(--line);border-radius:12px"></iframe>`;
+  } else {
+    $("previewContent").innerHTML = `<img src="${l.fileData}" style="max-width:100%;max-height:74vh;border-radius:12px;border:1px solid var(--line)">`;
+  }
+  $("previewModal").classList.add("show");
+}
+function closePreview() { $("previewModal").classList.remove("show"); }
+
+// ==================== BACKUP & RESTORE ====================
+function exportBackup() {
+  const payload = {
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    exportedBy: CURRENT_USER?.name || "Unknown",
+    records: DATA,
+    users: USERS,
+    audit: AUDIT
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "pt-equipment-central-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("ดาวน์โหลดไฟล์สำรอง JSON แล้ว");
+}
+
+function importBackup(input) {
+  if (!isAdmin()) { alert("เฉพาะ Admin เท่านั้นที่นำเข้าข้อมูลสำรองได้"); input.value = ""; return; }
+  const file = input.files?.[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      const obj = JSON.parse(r.result);
+      const records = Array.isArray(obj) ? obj : obj.records;
+      if (!Array.isArray(records)) throw new Error();
+      if (!confirm(`นำเข้าข้อมูล ${records.length} รายการ และแทนที่ข้อมูลปัจจุบัน?`)) return;
+      DATA = records.map(x => ({ ...x, _id: x._id || makeId("eq") }));
+      if (Array.isArray(obj.users) && obj.users.length) USERS = obj.users;
+      if (Array.isArray(obj.audit)) AUDIT = obj.audit;
+      logAudit("IMPORT", `นำเข้าไฟล์สำรอง JSON จำนวน ${DATA.length} รายการ`);
+      await persistAll();
+      populateFilters();
+      render();
+      renderAudit();
+      renderUsers();
+      showToast("นำเข้าข้อมูลสำรองสำเร็จ");
+    } catch (e) {
+      alert("ไฟล์สำรอง JSON ไม่ถูกต้อง");
+    }
+  };
+  r.readAsText(file);
+  input.value = "";
+}
+
+// ==================== NAVIGATION & BOOTSTRAP ====================
+function resetFilters() {
+  ["q","month","year","found","place"].forEach(id => $(id).value = "");
+  render();
+}
+function switchTab(id, btn) {
+  ["registry","action","supp","audit","users"].forEach(t => $(t).hidden = t !== id);
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+async function boot() {
+  const savedRecords = await idbGet("records");
+  const savedUsers = await idbGet("users");
+  const savedAudit = await idbGet("audit");
+
+  DATA = Array.isArray(savedRecords) && savedRecords.length
+    ? savedRecords
+    : INITIAL_DATA.map((x, i) => ({ ...x, _id: "legacy-" + i + "-" + String(x.code || ""), serviceLogs: [] }));
+
+  USERS = Array.isArray(savedUsers) && savedUsers.length ? savedUsers : DEFAULT_USERS.slice();
+  AUDIT = Array.isArray(savedAudit) ? savedAudit : [{
+    id: makeId("aud"),
+    time: new Date().toLocaleString("th-TH"),
+    actor: "System",
+    role: "Admin",
+    action: "INIT",
+    detail: "เริ่มต้นระบบบริหารจัดการครุภัณฑ์กายภาพบำบัด (76 รายการหลัก)"
+  }];
+
+  const savedUser = localStorage.getItem("pt_current_user");
+  CURRENT_USER = USERS.find(u => u.username === savedUser) || USERS[0];
+
+  $("suppbody").innerHTML = SUPP.map(x => `<tr><td>${esc(x.seq)}</td><td>${esc(x.name)}</td><td>${esc(x.code)}</td><td>${esc(x.note)}</td></tr>`).join("");
+  ["q","month","year","found","place"].forEach(id => $(id).addEventListener(id === "q" ? "input" : "change", render));
+
+  populateFilters();
+  updateUserUI();
+  render();
+  renderAudit();
+  renderUsers();
+
+  // Auto-connect Firebase if user previously saved config
+  const savedCfg = localStorage.getItem("pt_firebase_config");
+  if (savedCfg) {
+    try { await initFirebaseFromConfig(JSON.parse(savedCfg)); } catch (e) {}
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
